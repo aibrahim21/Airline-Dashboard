@@ -401,6 +401,7 @@ document.onfullscreenchange=()=>{$('full').ariaLabel=document.fullscreenElement?
 let airlineStatus='All';
 const choices=[...document.querySelectorAll('#status button')];
 for(const item of choices)item.onclick=()=>{airlineStatus=item.textContent;choices.forEach(b=>b.setAttribute('aria-pressed',String(b===item)))};
+
 function navigate(){
 
  const hash=location.hash.slice(1),page=pages.find(p=>p[0]===hash),home=hash==='home';
@@ -411,7 +412,22 @@ function navigate(){
 
  document.title=page?page[1]+' | Airline Analysis':home?'Home | Airline Analysis':'Airline Analysis';
 
- if(page){const url=new URL(embed);url.searchParams.set('pageName',page[2]);if(airlineStatus!=='All')url.searchParams.set('filter',`DimAirline/Status eq '${airlineStatus}'`);$('current').textContent=page[1];$('report').title=page[1];$('report').src=url.href;$('open').href=url.href}
+ if(page){
+  const url=new URL(embed);
+  url.searchParams.set('pageName',page[2]);
+  if(airlineStatus!=='All')url.searchParams.set('filter',`DimAirline/Status eq '${airlineStatus}'`);
+
+  // "Open in Power BI" keeps the full report UI (tabs + filters)
+  $('open').href=url.href;
+
+  // Embedded view: hide the bottom page tabs and the right Filters pane
+  url.searchParams.set('navContentPaneEnabled','false');
+  url.searchParams.set('filterPaneEnabled','false');
+
+  $('current').textContent=page[1];
+  $('report').title=page[1];
+  $('report').src=url.href;
+ }
 
  else $('report').removeAttribute('src');
 
