@@ -1,0 +1,560 @@
+<!doctype html>
+
+<html lang="en"><head>
+
+<meta charset="utf-8"><meta name="theme-color" content="#0b2030"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+
+<title>Airline Analysis</title>
+
+<style>
+
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 40%,#33677a,#0b2030 78%) fixed;color:#fffaf0;font-family:'Segoe UI',Arial,sans-serif;--gold:#f6ce88;--edge:clamp(24px,6vw,120px)}
+
+button,a{color:inherit;font:inherit;cursor:pointer;text-decoration:none}button{background:none;border:0;padding:0}
+
+:focus-visible{outline:3px solid var(--gold);outline-offset:4px}svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+
+#sky,.wash{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+
+.wash{background:linear-gradient(90deg,rgba(4,22,39,.8),rgba(4,22,39,.31) 59%,rgba(4,22,39,.14)),linear-gradient(0deg,#061c2bba,transparent 45%,#08192944);transition:background .4s}
+
+body[data-view=home] .wash{background:linear-gradient(125deg,#081d30cb,#0a253953 65%,#081c30ac)}
+
+#site{position:relative;min-height:100vh;min-height:100dvh;padding:0 var(--edge);display:flex;flex-direction:column}
+
+header,footer,.controls,.brand,.pill,.heading,#toolbar{display:flex;align-items:center}
+
+header,footer,.heading,#toolbar{justify-content:space-between}
+
+header{padding:clamp(19px,3.5vh,46px) 0;border-bottom:1px solid #fff4dc4a}
+
+.brand{gap:13px;text-transform:uppercase;font-size:12px;letter-spacing:2.5px;font-weight:650}
+
+.brand svg{width:40px;height:40px;color:var(--gold)}
+
+.controls{gap:12px}.icon{width:42px;height:42px;border:1px solid #fff9;border-radius:50%;display:grid;place-items:center;background:#10253636}
+
+.icon:hover{background:#ffffff35}
+
+main{flex:1;display:flex;align-items:center}
+
+#intro{padding:7vh 0 9vh}
+
+.eyebrow,footer,.gate,.code{font:600 11px/1.4 'Consolas',monospace;letter-spacing:2.1px;text-transform:uppercase}
+
+.eyebrow{color:var(--gold);display:flex;align-items:center;gap:14px}
+
+.eyebrow:before{content:'';width:42px;height:1px;background:currentColor}
+
+h1,h2{font:400 clamp(74px,min(10.4vw,16vh),176px)/.94 Georgia,serif;letter-spacing:-.055em;margin:24px 0 40px}
+
+h1 i{font-weight:400;color:#ffe2ac}
+
+.pill{border-radius:99px;padding:0 14px 0 27px;gap:34px;background:var(--gold);height:61px;color:#102638;font-weight:650;font-size:16px;width:max-content;transition:transform .2s,background .2s}
+
+.pill:hover{transform:translateY(-3px);background:#ffe4af}
+
+.pill span{background:#102638;color:white;border-radius:50%;display:grid;place-items:center;width:37px;height:37px}
+
+footer{gap:20px;padding:20px 0 27px;letter-spacing:1.5px;color:#ffffffdc}
+
+.track{height:1px;background:#fff5;flex:1;position:relative}
+
+#progress{height:2px;background:var(--gold);width:0;position:absolute;top:-.5px}
+
+#progress svg{position:absolute;right:-10px;top:-9px;fill:var(--gold);stroke:none}
+
+[hidden]{display:none!important}
+
+@media(max-width:920px){#tickets{grid-template-columns:repeat(2,minmax(0,1fr))}.brand{font-size:10px;letter-spacing:1.5px}.ticket{min-height:76px}}
+
+@media(max-width:580px){#tickets{grid-template-columns:1fr}.brand{max-width:174px;line-height:1.55;gap:8px}.brand svg{flex:none;width:34px}.eyebrow,footer{font-size:9px;letter-spacing:1px}.eyebrow{gap:9px}.eyebrow:before{width:22px}h1{font-size:clamp(62px,18vw,94px)}.controls{gap:8px}.icon{width:36px;height:36px}.heading button{font-size:12px}#toolbar{font-size:12px;padding:0 12px}.openLabel{display:none}.ticket{min-height:70px}.details strong{font-size:16px}}
+
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+
+.brand{font:normal clamp(21px,2vw,36px) Georgia,serif;letter-spacing:-.04em;text-transform:none;max-width:none}
+.brand svg{height:auto;width:clamp(58px,5.7vw,94px);stroke:none}
+body[data-view=home] .wash{background:linear-gradient(120deg,#06192ad9,#091f308c)}
+body[data-view=home] header{padding:1.7vh 0}
+body[data-view=home] footer{padding:1.8vh 0}
+#menu{width:100%;max-width:min(1470px,164vh);margin:2vh auto}
+#toprow{display:flex;align-items:center;gap:3%;justify-content:space-between;margin-bottom:2.6vh}
+#toprow>.pass{width:31.33333%}
+#toprow h2{font:normal clamp(26px,2.55vw,52px)/1 Georgia,serif;letter-spacing:-.04em;margin:0}
+#status{display:flex;gap:4px;padding:4px;border-radius:12px;background:#0b2236c9;border:1px solid #fff3}
+#status button{padding:9px clamp(10px,1.25vw,23px);border-radius:8px;font-size:clamp(13px,1vw,17px);font-weight:600;transition:color .16s,background .16s}
+#status button:hover{background:#bde6e4;color:#102c43}
+#status button[aria-pressed=true]{background:#f8cb79;color:#102c43}
+#status button[aria-pressed=true]:hover{background:#ffe0a1}
+.filterbox{display:flex;align-items:center;gap:14px}
+.filterbox>span{font-size:14px;font-weight:600}
+#tickets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3%}
+.column{display:grid;grid-template-rows:auto repeat(5,1fr);align-content:start;gap:clamp(9px,1.65vh,21px)}
+.column h3{display:flex;align-items:center;gap:12px;font:600 clamp(18px,1.5vw,28px)/1.2 'Segoe UI',sans-serif;margin:0 0 .4vh;letter-spacing:-.025em}
+.column h3:before,.column h3:after{content:'';height:1px;background:#fff6;flex:1}
+.column h3:before{width:5px;height:1em;flex:none;background:var(--tone);border-radius:4px}
+.column .docs{height:auto;align-self:end;display:flex;align-items:end;margin:0;padding-bottom:.45vh}
+.pass{position:relative;display:block;transition:transform .18s,filter .18s;filter:drop-shadow(0 5px 6px #05152730);border-radius:10px}
+.pass svg{width:100%;height:auto;display:block;stroke:none}
+.pass svg+svg{position:absolute;inset:0;opacity:0;transition:opacity .16s}
+.pass:is(:hover,:focus-visible){transform:translateY(-3px);filter:drop-shadow(0 7px 9px #05152775)}
+.pass:is(:hover,:focus-visible) svg+svg{opacity:1}
+.pass:active{transform:translateY(0)}
+#return{display:flex;align-items:center;gap:7px;font-size:14px;color:#fff9ed}
+#return:hover{color:#ffd18d}
+@media(max-width:1150px){body[data-view=home]{--edge:3vw}.filterbox{gap:7px}.filterbox>span{font-size:12px}#tickets{gap:2%}}
+@media(max-width:900px){#toprow{flex-wrap:wrap;gap:18px}#toprow>.pass{width:49%}#tickets{grid-template-columns:1fr 1fr;gap:24px 16px}.column:last-child{grid-column:1/-1;grid-template-columns:1fr 1fr;grid-template-rows:auto}.column:last-child h3{grid-column:1/-1}.filterbox{margin-left:auto}.column .docs{margin-top:10px}.column{gap:12px}#return{font-size:12px}}
+@media(max-width:650px){body[data-view=home]{--edge:6vw}#toprow{display:grid;grid-template-columns:1fr}#toprow>.pass,.filterbox{width:100%}.filterbox{justify-content:space-between}#tickets,.column:last-child{grid-template-columns:1fr}.column .docs{margin-top:16px}.brand{gap:6px;font-size:18px}.brand svg{width:46px}#return{font-size:0}#return:after{content:'←';font-size:20px}.controls{gap:6px}.icon{width:32px;height:32px}#menu{margin:26px auto}}
+
+.column .pass{width:90%;justify-self:center;align-self:center}
+#toprow>.pass{width:28.2%;margin-inline:1.56%}
+.column h3{margin-inline:5%}
+@media(max-width:900px){#toprow>.pass{width:45%;margin-inline:2.5%}}
+@media(max-width:650px){#toprow>.pass,.column .pass{width:94%;margin-inline:3%}.column h3{margin-inline:3%}}
+
+/* Use every available pixel for the report. The small pull tab overlays the top edge. */
+body[data-view=report]{overflow:hidden;background:#0b2030}
+body[data-view=report] :is(#sky,.wash){display:none}
+#reader{position:fixed;inset:0;overflow:auto;background:#0b2030;isolation:isolate}
+/* FitToPage uses the smaller dimension. Let short windows scroll the 1920 × 1080 canvas. */
+#report{display:block;width:100%;height:auto;aspect-ratio:16/9;min-height:100%;margin:0;padding:0;border:0;background:#fffcf6}
+#dock{position:fixed;top:env(safe-area-inset-top,0px);left:50%;transform:translateX(-50%);display:grid;justify-items:center;max-width:100%}
+#handle{width:52px;height:22px;display:grid;place-items:center;color:#fbd18a;background:#102c43e6;border-radius:0 0 12px 12px;box-shadow:0 1px 4px #0002;transition:opacity .2s;opacity:.68}
+#handle svg{width:18px;height:18px}
+#handle[aria-expanded=true] svg{transform:rotate(180deg)}
+#handle:hover,#handle:focus-visible,#handle[aria-expanded=true]{opacity:1}
+#tools{display:flex;align-items:center;justify-content:center;padding:4px;margin-top:3px;border-radius:16px;background:#102c43;box-shadow:0 5px 20px #04172840;white-space:nowrap;max-width:98vw;flex-wrap:wrap;width:max-content}
+#tools>*{padding:11px 14px;border-radius:12px;font:600 14px 'Segoe UI',sans-serif}
+#tools>*:hover,#tools>*:focus-visible{background:#214660}
+#tools a:first-child{color:#ffda91}
+#tools #dismiss{font-size:22px;line-height:1;padding:8px 13px}
+#notice{position:absolute;bottom:8%;left:50%;transform:translateX(-50%);background:#102c43;padding:12px 20px;border-radius:10px;width:max-content;max-width:90vw}
+#intro:focus,#menu h2:focus{outline:none}
+#site{padding-inline:max(var(--edge),env(safe-area-inset-left)) max(var(--edge),env(safe-area-inset-right))}
+#site>header{padding-top:max(18px,env(safe-area-inset-top))}
+@media(min-width:901px) and (max-height:740px){body[data-view=home] #site>header,body[data-view=home] #site>footer{padding-block:8px}#menu{margin:1vh auto}#toprow{margin-bottom:1.5vh}}
+#site>footer{padding-bottom:max(16px,env(safe-area-inset-bottom))}
+#intro{padding:4vh 0 6vh}
+#menu{max-width:min(1560px,166vh)}
+.column{min-width:0}
+#tickets{gap:clamp(12px,2.6vw,44px)}
+.column .pass{width:100%}
+#toprow>.pass{width:31.4%;margin:0}
+.column h3{margin-inline:0}
+.pass svg{overflow:visible}
+@media(min-width:901px){
+ body[data-view=home]{--edge:clamp(32px,5vw,104px)}
+ #toprow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2.6vw,44px)}
+ #toprow>.pass{width:100%}
+ .filterbox{justify-content:center;flex-wrap:wrap;gap:6px 12px}
+ .column{gap:clamp(7px,1.35vh,18px)}
+}
+@media(max-width:900px){
+ #toprow>.pass{width:48%}
+ #tickets{row-gap:28px}
+}
+@media(max-width:650px){
+ #toprow>.pass{width:100%}
+ .column .pass{margin:0}
+ .column{grid-template-rows:auto}
+ .filterbox{flex-wrap:wrap}
+ #status button{padding:9px 8px}
+ #tools>*{font-size:12px;padding:10px 8px}
+ #handle{height:28px}
+ .brand{font-size:clamp(15px,4.5vw,20px)}
+ .pill{gap:18px;padding-left:20px;height:54px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #site>header,#site>footer{padding-block:8px}
+ #intro{padding:12px 0}
+ h1{font-size:clamp(40px,14vh,76px);margin:10px 0 16px}
+ .pill{height:44px;font-size:14px}
+ .pill span{width:30px;height:30px}
+}
+</style></head><body>
+
+<svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
+
+<path id="plane" d="M21.6 10.7c2.8.3 2.8 2.3 0 2.6l-7.7.5-5.4 8.1H6.2l2.4-8.1-5-.3-2 2.5H.4l.8-4-.8-4h1.2l2 2.5 5-.3-2.4-8.1h2.3l5.4 8.1z"/>
+
+<path id="arrow" d="M4 12h16m-7-7 7 7-7 7"/></defs></svg>
+
+<video id="sky" muted loop playsinline preload="none" poster="runway.png" aria-hidden="true" src="https://uwrfdinbkqccedcphtss.supabase.co/storage/v1/object/public/airline-assets/m.mp4"></video>
+
+<div class="wash"></div>
+
+<div id="site"><header>
+
+<a href="#start" class="brand" aria-label="Airline Analysis start"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 124 84"><g fill="#fbd18a"><path d="M1 29h38l4 8H10zm14 13h27l3 7H24zm15 12h15l4 7H38zm93-25H85l-4 8h33zm-14 13H82l-3 7h21zM94 54H79l-4 7h11z"/><circle cx="62" cy="42" r="35" fill="#102c43" stroke="#fad289" stroke-width="3"/><circle cx="62" cy="42" r="29" fill="none" stroke="#fad289" stroke-dasharray="1 4"/><path transform="translate(62 42) rotate(-55) scale(1.95) translate(-12 -12)" d="M21.6 10.7c2.8.3 2.8 2.3 0 2.6l-7.7.5-5.4 8.1H6.2l2.4-8.1-5-.3-2 2.5H.4l.8-4-.8-4h1.2l2 2.5 5-.3-2.4-8.1h2.3l5.4 8.1z"/></g></svg><span>Airline Analysis</span></a>
+
+<div class="controls"><button id="return" aria-label="Back to start" hidden onclick="location.hash='start'">← Start</button>
+
+<button class="icon" id="motion" aria-label="Play video"><svg viewBox="0 0 24 24"><path id="symbol" d="M6 4 20 12 6 20Z"/></svg></button>
+
+<button class="icon" id="full" aria-label="Enter fullscreen" title="Fullscreen"><svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
+
+</div></header>
+
+<main>
+
+<section id="intro" tabindex="-1"><div class="eyebrow">Network &nbsp; / &nbsp; Reputation &nbsp; / &nbsp; Safety</div>
+
+<h1>Airline<br><i>Analysis</i></h1>
+
+<a class="pill" href="#home">Explore dashboards <span><svg viewBox="0 0 24 24"><use href="#arrow"/></svg></span></a></section>
+
+<section id="menu" hidden><div id="toprow"><h2 tabindex="-1">Boarding passes</h2><div class="filterbox"><span>Airline status</span><div id="status" role="group" aria-label="Airline status"><button aria-pressed="true">All</button><button aria-pressed="false">Active</button><button aria-pressed="false">Defunct</button></div></div><a class="pass" href="#P01" aria-label="Gate 01, Executive Summary"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 112" font-family="Segoe UI, sans-serif">
+ <defs><clipPath id="cut10"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z"/></clipPath></defs>
+ <g opacity=".87" clip-path="url(#cut10)"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z" fill="#f6c66e"/><rect x="441" width="119" height="112" fill="#102c43"/><rect width="8" height="112" fill="#102c43"/></g>
+ <path d="M440 13V99" stroke="#958871" stroke-dasharray="4 5" stroke-width="2"/>
+ <g fill="#78511c"><path d="M21.6 10.7c2.8.3 2.8 2.3 0 2.6l-7.7.5-5.4 8.1H6.2l2.4-8.1-5-.3-2 2.5H.4l.8-4-.8-4h1.2l2 2.5 5-.3-2.4-8.1h2.3l5.4 8.1z" transform="translate(27 15) scale(.96)"/>
+ <path stroke="#78511c" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round" d="M69 28H392"/><circle cx="396" cy="28" r="3.5"/><circle cx="65" cy="28" r="3.5"/></g>
+ <text x="27" y="80" font-weight="600" font-size="28" fill="#102c43">Executive Summary</text>
+ <g fill="#fff9ed" text-anchor="middle"><text x="501" y="25" font-size="14" font-weight="700" letter-spacing="3">GATE</text><text x="500" y="68" font-size="43" font-weight="700" font-family="Consolas,monospace">01</text><rect x="465" y="79" width="3" height="16"/><rect x="470" y="79" width="1" height="16"/><rect x="474" y="79" width="2" height="16"/><rect x="477" y="79" width="1" height="16"/><rect x="480" y="79" width="1" height="16"/><rect x="484" y="79" width="4" height="16"/><rect x="489" y="79" width="2" height="16"/><rect x="493" y="79" width="1" height="16"/><rect x="497" y="79" width="3" height="16"/><rect x="501" y="79" width="1" height="16"/><rect x="504" y="79" width="2" height="16"/><rect x="509" y="79" width="1" height="16"/><rect x="511" y="79" width="1" height="16"/><rect x="514" y="79" width="4" height="16"/><rect x="521" y="79" width="2" height="16"/><rect x="524" y="79" width="1" height="16"/><rect x="527" y="79" width="3" height="16"/><rect x="533" y="79" width="1" height="16"/></g></svg><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 112" font-family="Segoe UI, sans-serif">
+ <defs><clipPath id="cut11"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z"/></clipPath></defs>
+ <g clip-path="url(#cut11)"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z" fill="#ffda91"/><rect x="441" width="119" height="112" fill="#102c43"/><rect width="8" height="112" fill="#102c43"/></g>
+ <path d="M440 13V99" stroke="#958871" stroke-dasharray="4 5" stroke-width="2"/>
+ <g fill="#78511c"><path d="M21.6 10.7c2.8.3 2.8 2.3 0 2.6l-7.7.5-5.4 8.1H6.2l2.4-8.1-5-.3-2 2.5H.4l.8-4-.8-4h1.2l2 2.5 5-.3-2.4-8.1h2.3l5.4 8.1z" transform="translate(27 15) scale(.96)"/>
+ <path stroke="#78511c" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round" d="M69 28H392"/><circle cx="396" cy="28" r="3.5"/><circle cx="65" cy="28" r="3.5"/></g>
+ <text x="27" y="80" font-weight="600" font-size="28" fill="#102c43">Executive Summary</text>
+ <g fill="#fff9ed" text-anchor="middle"><text x="501" y="25" font-size="14" font-weight="700" letter-spacing="3">GATE</text><text x="500" y="68" font-size="43" font-weight="700" font-family="Consolas,monospace">01</text><rect x="465" y="79" width="3" height="16"/><rect x="470" y="79" width="1" height="16"/><rect x="474" y="79" width="2" height="16"/><rect x="477" y="79" width="1" height="16"/><rect x="480" y="79" width="1" height="16"/><rect x="484" y="79" width="4" height="16"/><rect x="489" y="79" width="2" height="16"/><rect x="493" y="79" width="1" height="16"/><rect x="497" y="79" width="3" height="16"/><rect x="501" y="79" width="1" height="16"/><rect x="504" y="79" width="2" height="16"/><rect x="509" y="79" width="1" height="16"/><rect x="511" y="79" width="1" height="16"/><rect x="514" y="79" width="4" height="16"/><rect x="521" y="79" width="2" height="16"/><rect x="524" y="79" width="1" height="16"/><rect x="527" y="79" width="3" height="16"/><rect x="533" y="79" width="1" height="16"/></g></svg></a></div><nav id="tickets" aria-label="Report pages"><div class="column"><h3 class="section" style="--tone:#86e0cf">Network</h3><a class="pass" href="#P03" aria-label="Gate 03, Network Overview"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 112" font-family="Segoe UI, sans-serif">
+ <defs><clipPath id="cut30"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z"/></clipPath></defs>
+ <g opacity=".87" clip-path="url(#cut30)"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z" fill="#fffaf0"/><rect x="441" width="119" height="112" fill="#116d68"/><rect width="8" height="112" fill="#116d68"/></g>
+ <path d="M440 13V99" stroke="#958871" stroke-dasharray="4 5" stroke-width="2"/>
+ <g fill="#116d68"><path d="M21.6 10.7c2.8.3 2.8 2.3 0 2.6l-7.7.5-5.4 8.1H6.2l2.4-8.1-5-.3-2 2.5H.4l.8-4-.8-4h1.2l2 2.5 5-.3-2.4-8.1h2.3l5.4 8.1z" transform="translate(27 15) scale(.96)"/>
+ <path stroke="#116d68" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round" d="M69 28H392"/><circle cx="396" cy="28" r="3.5"/><circle cx="65" cy="28" r="3.5"/></g>
+ <text x="27" y="80" font-weight="600" font-size="28" fill="#102c43">Network Overview</text>
+ <g fill="#fff9ed" text-anchor="middle"><text x="501" y="25" font-size="14" font-weight="700" letter-spacing="3">GATE</text><text x="500" y="68" font-size="43" font-weight="700" font-family="Consolas,monospace">03</text><rect x="465" y="79" width="2" height="16"/><rect x="468" y="79" width="1" height="16"/><rect x="471" y="79" width="3" height="16"/><rect x="477" y="79" width="1" height="16"/><rect x="479" y="79" width="2" height="16"/><rect x="483" y="79" width="1" height="16"/><rect x="487" y="79" width="1" height="16"/><rect x="489" y="79" width="4" height="16"/><rect x="495" y="79" width="2" height="16"/><rect x="500" y="79" width="1" height="16"/><rect x="502" y="79" width="3" height="16"/><rect x="507" y="79" width="1" height="16"/><rect x="511" y="79" width="2" height="16"/><rect x="514" y="79" width="1" height="16"/><rect x="517" y="79" width="1" height="16"/><rect x="521" y="79" width="4" height="16"/><rect x="526" y="79" width="2" height="16"/><rect x="530" y="79" width="1" height="16"/></g></svg><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 112" font-family="Segoe UI, sans-serif">
+ <defs><clipPath id="cut31"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z"/></clipPath></defs>
+ <g clip-path="url(#cut31)"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z" fill="#ffda91"/><rect x="441" width="119" height="112" fill="#102c43"/><rect width="8" height="112" fill="#102c43"/></g>
+ <path d="M440 13V99" stroke="#958871" stroke-dasharray="4 5" stroke-width="2"/>
+ <g fill="#116d68"><path d="M21.6 10.7c2.8.3 2.8 2.3 0 2.6l-7.7.5-5.4 8.1H6.2l2.4-8.1-5-.3-2 2.5H.4l.8-4-.8-4h1.2l2 2.5 5-.3-2.4-8.1h2.3l5.4 8.1z" transform="translate(27 15) scale(.96)"/>
+ <path stroke="#116d68" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round" d="M69 28H392"/><circle cx="396" cy="28" r="3.5"/><circle cx="65" cy="28" r="3.5"/></g>
+ <text x="27" y="80" font-weight="600" font-size="28" fill="#102c43">Network Overview</text>
+ <g fill="#fff9ed" text-anchor="middle"><text x="501" y="25" font-size="14" font-weight="700" letter-spacing="3">GATE</text><text x="500" y="68" font-size="43" font-weight="700" font-family="Consolas,monospace">03</text><rect x="465" y="79" width="2" height="16"/><rect x="468" y="79" width="1" height="16"/><rect x="471" y="79" width="3" height="16"/><rect x="477" y="79" width="1" height="16"/><rect x="479" y="79" width="2" height="16"/><rect x="483" y="79" width="1" height="16"/><rect x="487" y="79" width="1" height="16"/><rect x="489" y="79" width="4" height="16"/><rect x="495" y="79" width="2" height="16"/><rect x="500" y="79" width="1" height="16"/><rect x="502" y="79" width="3" height="16"/><rect x="507" y="79" width="1" height="16"/><rect x="511" y="79" width="2" height="16"/><rect x="514" y="79" width="1" height="16"/><rect x="517" y="79" width="1" height="16"/><rect x="521" y="79" width="4" height="16"/><rect x="526" y="79" width="2" height="16"/><rect x="530" y="79" width="1" height="16"/></g></svg></a><a class="pass" href="#P04" aria-label="Gate 04, Country Summary"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 112" font-family="Segoe UI, sans-serif">
+ <defs><clipPath id="cut40"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z"/></clipPath></defs>
+ <g opacity=".87" clip-path="url(#cut40)"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z" fill="#fffaf0"/><rect x="441" width="119" height="112" fill="#116d68"/><rect width="8" height="112" fill="#116d68"/></g>
+ <path d="M440 13V99" stroke="#958871" stroke-dasharray="4 5" stroke-width="2"/>
+ <g fill="#116d68"><path d="M21.6 10.7c2.8.3 2.8 2.3 0 2.6l-7.7.5-5.4 8.1H6.2l2.4-8.1-5-.3-2 2.5H.4l.8-4-.8-4h1.2l2 2.5 5-.3-2.4-8.1h2.3l5.4 8.1z" transform="translate(27 15) scale(.96)"/>
+ <path stroke="#116d68" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round" d="M69 28H392"/><circle cx="396" cy="28" r="3.5"/><circle cx="65" cy="28" r="3.5"/></g>
+ <text x="27" y="80" font-weight="600" font-size="28" fill="#102c43">Country Summary</text>
+ <g fill="#fff9ed" text-anchor="middle"><text x="501" y="25" font-size="14" font-weight="700" letter-spacing="3">GATE</text><text x="500" y="68" font-size="43" font-weight="700" font-family="Consolas,monospace">04</text><rect x="465" y="79" width="4" height="16"/><rect x="471" y="79" width="2" height="16"/><rect x="476" y="79" width="1" height="16"/><rect x="478" y="79" width="3" height="16"/><rect x="483" y="79" width="1" height="16"/><rect x="487" y="79" width="2" height="16"/><rect x="490" y="79" width="1" height="16"/><rect x="493" y="79" width="1" height="16"/><rect x="497" y="79" width="4" height="16"/><rect x="502" y="79" width="2" height="16"/><rect x="506" y="79" width="1" height="16"/><rect x="510" y="79" width="3" height="16"/><rect x="514" y="79" width="1" height="16"/><rect x="517" y="79" width="2" height="16"/><rect x="522" y="79" width="1" height="16"/><rect x="524" y="79" width="1" height="16"/><rect x="527" y="79" width="4" height="16"/></g></svg><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 112" font-family="Segoe UI, sans-serif">
+ <defs><clipPath id="cut41"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z"/></clipPath></defs>
+ <g clip-path="url(#cut41)"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z" fill="#ffda91"/><rect x="441" width="119" height="112" fill="#102c43"/><rect width="8" height="112" fill="#102c43"/></g>
+ <path d="M440 13V99" stroke="#958871" stroke-dasharray="4 5" stroke-width="2"/>
+ <g fill="#116d68"><path d="M21.6 10.7c2.8.3 2.8 2.3 0 2.6l-7.7.5-5.4 8.1H6.2l2.4-8.1-5-.3-2 2.5H.4l.8-4-.8-4h1.2l2 2.5 5-.3-2.4-8.1h2.3l5.4 8.1z" transform="translate(27 15) scale(.96)"/>
+ <path stroke="#116d68" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round" d="M69 28H392"/><circle cx="396" cy="28" r="3.5"/><circle cx="65" cy="28" r="3.5"/></g>
+ <text x="27" y="80" font-weight="600" font-size="28" fill="#102c43">Country Summary</text>
+ <g fill="#fff9ed" text-anchor="middle"><text x="501" y="25" font-size="14" font-weight="700" letter-spacing="3">GATE</text><text x="500" y="68" font-size="43" font-weight="700" font-family="Consolas,monospace">04</text><rect x="465" y="79" width="4" height="16"/><rect x="471" y="79" width="2" height="16"/><rect x="476" y="79" width="1" height="16"/><rect x="478" y="79" width="3" height="16"/><rect x="483" y="79" width="1" height="16"/><rect x="487" y="79" width="2" height="16"/><rect x="490" y="79" width="1" height="16"/><rect x="493" y="79" width="1" height="16"/><rect x="497" y="79" width="4" height="16"/><rect x="502" y="79" width="2" height="16"/><rect x="506" y="79" width="1" height="16"/><rect x="510" y="79" width="3" height="16"/><rect x="514" y="79" width="1" height="16"/><rect x="517" y="79" width="2" height="16"/><rect x="522" y="79" width="1" height="16"/><rect x="524" y="79" width="1" height="16"/><rect x="527" y="79" width="4" height="16"/></g></svg></a><a class="pass" href="#P09" aria-label="Gate 09, Airport and Route Explorer"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 112" font-family="Segoe UI, sans-serif">
+ <defs><clipPath id="cut90"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z"/></clipPath></defs>
+ <g opacity=".87" clip-path="url(#cut90)"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z" fill="#fffaf0"/><rect x="441" width="119" height="112" fill="#116d68"/><rect width="8" height="112" fill="#116d68"/></g>
+ <path d="M440 13V99" stroke="#958871" stroke-dasharray="4 5" stroke-width="2"/>
+ <g fill="#116d68"><path d="M21.6 10.7c2.8.3 2.8 2.3 0 2.6l-7.7.5-5.4 8.1H6.2l2.4-8.1-5-.3-2 2.5H.4l.8-4-.8-4h1.2l2 2.5 5-.3-2.4-8.1h2.3l5.4 8.1z" transform="translate(27 15) scale(.96)"/>
+ <path stroke="#116d68" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round" d="M69 28H392"/><circle cx="396" cy="28" r="3.5"/><circle cx="65" cy="28" r="3.5"/></g>
+ <text x="27" y="80" font-weight="600" font-size="28" fill="#102c43">Airport and Route Explorer</text>
+ <g fill="#fff9ed" text-anchor="middle"><text x="501" y="25" font-size="14" font-weight="700" letter-spacing="3">GATE</text><text x="500" y="68" font-size="43" font-weight="700" font-family="Consolas,monospace">09</text><rect x="465" y="79" width="3" height="16"/><rect x="469" y="79" width="1" height="16"/><rect x="472" y="79" width="2" height="16"/><rect x="477" y="79" width="1" height="16"/><rect x="479" y="79" width="1" height="16"/><rect x="482" y="79" width="4" height="16"/><rect x="489" y="79" width="2" height="16"/><rect x="492" y="79" width="1" height="16"/><rect x="495" y="79" width="3" height="16"/><rect x="501" y="79" width="1" height="16"/><rect x="503" y="79" width="2" height="16"/><rect x="507" y="79" width="1" height="16"/><rect x="511" y="79" width="1" height="16"/><rect x="513" y="79" width="4" height="16"/><rect x="519" y="79" width="2" height="16"/><rect x="524" y="79" width="1" height="16"/><rect x="526" y="79" width="3" height="16"/><rect x="531" y="79" width="1" height="16"/></g></svg><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 112" font-family="Segoe UI, sans-serif">
+ <defs><clipPath id="cut91"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z"/></clipPath></defs>
+ <g clip-path="url(#cut91)"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z" fill="#ffda91"/><rect x="441" width="119" height="112" fill="#102c43"/><rect width="8" height="112" fill="#102c43"/></g>
+ <path d="M440 13V99" stroke="#958871" stroke-dasharray="4 5" stroke-width="2"/>
+ <g fill="#116d68"><path d="M21.6 10.7c2.8.3 2.8 2.3 0 2.6l-7.7.5-5.4 8.1H6.2l2.4-8.1-5-.3-2 2.5H.4l.8-4-.8-4h1.2l2 2.5 5-.3-2.4-8.1h2.3l5.4 8.1z" transform="translate(27 15) scale(.96)"/>
+ <path stroke="#116d68" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round" d="M69 28H392"/><circle cx="396" cy="28" r="3.5"/><circle cx="65" cy="28" r="3.5"/></g>
+ <text x="27" y="80" font-weight="600" font-size="28" fill="#102c43">Airport and Route Explorer</text>
+ <g fill="#fff9ed" text-anchor="middle"><text x="501" y="25" font-size="14" font-weight="700" letter-spacing="3">GATE</text><text x="500" y="68" font-size="43" font-weight="700" font-family="Consolas,monospace">09</text><rect x="465" y="79" width="3" height="16"/><rect x="469" y="79" width="1" height="16"/><rect x="472" y="79" width="2" height="16"/><rect x="477" y="79" width="1" height="16"/><rect x="479" y="79" width="1" height="16"/><rect x="482" y="79" width="4" height="16"/><rect x="489" y="79" width="2" height="16"/><rect x="492" y="79" width="1" height="16"/><rect x="495" y="79" width="3" height="16"/><rect x="501" y="79" width="1" height="16"/><rect x="503" y="79" width="2" height="16"/><rect x="507" y="79" width="1" height="16"/><rect x="511" y="79" width="1" height="16"/><rect x="513" y="79" width="4" height="16"/><rect x="519" y="79" width="2" height="16"/><rect x="524" y="79" width="1" height="16"/><rect x="526" y="79" width="3" height="16"/><rect x="531" y="79" width="1" height="16"/></g></svg></a><a class="pass" href="#P10" aria-label="Gate 10, Aircraft and Equipment"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 112" font-family="Segoe UI, sans-serif">
+ <defs><clipPath id="cut100"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z"/></clipPath></defs>
+ <g opacity=".87" clip-path="url(#cut100)"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z" fill="#fffaf0"/><rect x="441" width="119" height="112" fill="#116d68"/><rect width="8" height="112" fill="#116d68"/></g>
+ <path d="M440 13V99" stroke="#958871" stroke-dasharray="4 5" stroke-width="2"/>
+ <g fill="#116d68"><path d="M21.6 10.7c2.8.3 2.8 2.3 0 2.6l-7.7.5-5.4 8.1H6.2l2.4-8.1-5-.3-2 2.5H.4l.8-4-.8-4h1.2l2 2.5 5-.3-2.4-8.1h2.3l5.4 8.1z" transform="translate(27 15) scale(.96)"/>
+ <path stroke="#116d68" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round" d="M69 28H392"/><circle cx="396" cy="28" r="3.5"/><circle cx="65" cy="28" r="3.5"/></g>
+ <text x="27" y="80" font-weight="600" font-size="28" fill="#102c43">Aircraft and Equipment</text>
+ <g fill="#fff9ed" text-anchor="middle"><text x="501" y="25" font-size="14" font-weight="700" letter-spacing="3">GATE</text><text x="500" y="68" font-size="43" font-weight="700" font-family="Consolas,monospace">10</text><rect x="465" y="79" width="1" height="16"/><rect x="468" y="79" width="3" height="16"/><rect x="474" y="79" width="1" height="16"/><rect x="476" y="79" width="2" height="16"/><rect x="480" y="79" width="1" height="16"/><rect x="484" y="79" width="1" height="16"/><rect x="486" y="79" width="4" height="16"/><rect x="492" y="79" width="2" height="16"/><rect x="497" y="79" width="1" height="16"/><rect x="499" y="79" width="3" height="16"/><rect x="504" y="79" width="1" height="16"/><rect x="508" y="79" width="2" height="16"/><rect x="511" y="79" width="1" height="16"/><rect x="514" y="79" width="1" height="16"/><rect x="518" y="79" width="4" height="16"/><rect x="523" y="79" width="2" height="16"/><rect x="527" y="79" width="1" height="16"/><rect x="531" y="79" width="3" height="16"/></g></svg><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 112" font-family="Segoe UI, sans-serif">
+ <defs><clipPath id="cut101"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z"/></clipPath></defs>
+ <g clip-path="url(#cut101)"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z" fill="#ffda91"/><rect x="441" width="119" height="112" fill="#102c43"/><rect width="8" height="112" fill="#102c43"/></g>
+ <path d="M440 13V99" stroke="#958871" stroke-dasharray="4 5" stroke-width="2"/>
+ <g fill="#116d68"><path d="M21.6 10.7c2.8.3 2.8 2.3 0 2.6l-7.7.5-5.4 8.1H6.2l2.4-8.1-5-.3-2 2.5H.4l.8-4-.8-4h1.2l2 2.5 5-.3-2.4-8.1h2.3l5.4 8.1z" transform="translate(27 15) scale(.96)"/>
+ <path stroke="#116d68" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round" d="M69 28H392"/><circle cx="396" cy="28" r="3.5"/><circle cx="65" cy="28" r="3.5"/></g>
+ <text x="27" y="80" font-weight="600" font-size="28" fill="#102c43">Aircraft and Equipment</text>
+ <g fill="#fff9ed" text-anchor="middle"><text x="501" y="25" font-size="14" font-weight="700" letter-spacing="3">GATE</text><text x="500" y="68" font-size="43" font-weight="700" font-family="Consolas,monospace">10</text><rect x="465" y="79" width="1" height="16"/><rect x="468" y="79" width="3" height="16"/><rect x="474" y="79" width="1" height="16"/><rect x="476" y="79" width="2" height="16"/><rect x="480" y="79" width="1" height="16"/><rect x="484" y="79" width="1" height="16"/><rect x="486" y="79" width="4" height="16"/><rect x="492" y="79" width="2" height="16"/><rect x="497" y="79" width="1" height="16"/><rect x="499" y="79" width="3" height="16"/><rect x="504" y="79" width="1" height="16"/><rect x="508" y="79" width="2" height="16"/><rect x="511" y="79" width="1" height="16"/><rect x="514" y="79" width="1" height="16"/><rect x="518" y="79" width="4" height="16"/><rect x="523" y="79" width="2" height="16"/><rect x="527" y="79" width="1" height="16"/><rect x="531" y="79" width="3" height="16"/></g></svg></a><a class="pass" href="#P12" aria-label="Gate 12, Airline Lifecycle"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 112" font-family="Segoe UI, sans-serif">
+ <defs><clipPath id="cut120"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z"/></clipPath></defs>
+ <g opacity=".87" clip-path="url(#cut120)"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z" fill="#fffaf0"/><rect x="441" width="119" height="112" fill="#116d68"/><rect width="8" height="112" fill="#116d68"/></g>
+ <path d="M440 13V99" stroke="#958871" stroke-dasharray="4 5" stroke-width="2"/>
+ <g fill="#116d68"><path d="M21.6 10.7c2.8.3 2.8 2.3 0 2.6l-7.7.5-5.4 8.1H6.2l2.4-8.1-5-.3-2 2.5H.4l.8-4-.8-4h1.2l2 2.5 5-.3-2.4-8.1h2.3l5.4 8.1z" transform="translate(27 15) scale(.96)"/>
+ <path stroke="#116d68" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round" d="M69 28H392"/><circle cx="396" cy="28" r="3.5"/><circle cx="65" cy="28" r="3.5"/></g>
+ <text x="27" y="80" font-weight="600" font-size="28" fill="#102c43">Airline Lifecycle</text>
+ <g fill="#fff9ed" text-anchor="middle"><text x="501" y="25" font-size="14" font-weight="700" letter-spacing="3">GATE</text><text x="500" y="68" font-size="43" font-weight="700" font-family="Consolas,monospace">12</text><rect x="465" y="79" width="4" height="16"/><rect x="470" y="79" width="2" height="16"/><rect x="474" y="79" width="1" height="16"/><rect x="478" y="79" width="3" height="16"/><rect x="482" y="79" width="1" height="16"/><rect x="485" y="79" width="2" height="16"/><rect x="490" y="79" width="1" height="16"/><rect x="492" y="79" width="1" height="16"/><rect x="495" y="79" width="4" height="16"/><rect x="502" y="79" width="2" height="16"/><rect x="505" y="79" width="1" height="16"/><rect x="508" y="79" width="3" height="16"/><rect x="514" y="79" width="1" height="16"/><rect x="516" y="79" width="2" height="16"/><rect x="520" y="79" width="1" height="16"/><rect x="524" y="79" width="1" height="16"/><rect x="526" y="79" width="4" height="16"/><rect x="532" y="79" width="2" height="16"/></g></svg><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 112" font-family="Segoe UI, sans-serif">
+ <defs><clipPath id="cut121"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z"/></clipPath></defs>
+ <g clip-path="url(#cut121)"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z" fill="#ffda91"/><rect x="441" width="119" height="112" fill="#102c43"/><rect width="8" height="112" fill="#102c43"/></g>
+ <path d="M440 13V99" stroke="#958871" stroke-dasharray="4 5" stroke-width="2"/>
+ <g fill="#116d68"><path d="M21.6 10.7c2.8.3 2.8 2.3 0 2.6l-7.7.5-5.4 8.1H6.2l2.4-8.1-5-.3-2 2.5H.4l.8-4-.8-4h1.2l2 2.5 5-.3-2.4-8.1h2.3l5.4 8.1z" transform="translate(27 15) scale(.96)"/>
+ <path stroke="#116d68" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round" d="M69 28H392"/><circle cx="396" cy="28" r="3.5"/><circle cx="65" cy="28" r="3.5"/></g>
+ <text x="27" y="80" font-weight="600" font-size="28" fill="#102c43">Airline Lifecycle</text>
+ <g fill="#fff9ed" text-anchor="middle"><text x="501" y="25" font-size="14" font-weight="700" letter-spacing="3">GATE</text><text x="500" y="68" font-size="43" font-weight="700" font-family="Consolas,monospace">12</text><rect x="465" y="79" width="4" height="16"/><rect x="470" y="79" width="2" height="16"/><rect x="474" y="79" width="1" height="16"/><rect x="478" y="79" width="3" height="16"/><rect x="482" y="79" width="1" height="16"/><rect x="485" y="79" width="2" height="16"/><rect x="490" y="79" width="1" height="16"/><rect x="492" y="79" width="1" height="16"/><rect x="495" y="79" width="4" height="16"/><rect x="502" y="79" width="2" height="16"/><rect x="505" y="79" width="1" height="16"/><rect x="508" y="79" width="3" height="16"/><rect x="514" y="79" width="1" height="16"/><rect x="516" y="79" width="2" height="16"/><rect x="520" y="79" width="1" height="16"/><rect x="524" y="79" width="1" height="16"/><rect x="526" y="79" width="4" height="16"/><rect x="532" y="79" width="2" height="16"/></g></svg></a></div><div class="column"><h3 class="section" style="--tone:#a2c8ff">Reputation</h3><a class="pass" href="#P02" aria-label="Gate 02, Reviews By Date Summary"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 112" font-family="Segoe UI, sans-serif">
+ <defs><clipPath id="cut20"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z"/></clipPath></defs>
+ <g opacity=".87" clip-path="url(#cut20)"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z" fill="#fffaf0"/><rect x="441" width="119" height="112" fill="#385d99"/><rect width="8" height="112" fill="#385d99"/></g>
+ <path d="M440 13V99" stroke="#958871" stroke-dasharray="4 5" stroke-width="2"/>
+ <g fill="#385d99"><path d="M21.6 10.7c2.8.3 2.8 2.3 0 2.6l-7.7.5-5.4 8.1H6.2l2.4-8.1-5-.3-2 2.5H.4l.8-4-.8-4h1.2l2 2.5 5-.3-2.4-8.1h2.3l5.4 8.1z" transform="translate(27 15) scale(.96)"/>
+ <path stroke="#385d99" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round" d="M69 28H392"/><circle cx="396" cy="28" r="3.5"/><circle cx="65" cy="28" r="3.5"/></g>
+ <text x="27" y="80" font-weight="600" font-size="28" fill="#102c43">Reviews by Date Summary</text>
+ <g fill="#fff9ed" text-anchor="middle"><text x="501" y="25" font-size="14" font-weight="700" letter-spacing="3">GATE</text><text x="500" y="68" font-size="43" font-weight="700" font-family="Consolas,monospace">02</text><rect x="465" y="79" width="1" height="16"/><rect x="469" y="79" width="3" height="16"/><rect x="473" y="79" width="1" height="16"/><rect x="476" y="79" width="2" height="16"/><rect x="481" y="79" width="1" height="16"/><rect x="483" y="79" width="1" height="16"/><rect x="486" y="79" width="4" height="16"/><rect x="493" y="79" width="2" height="16"/><rect x="496" y="79" width="1" height="16"/><rect x="499" y="79" width="3" height="16"/><rect x="505" y="79" width="1" height="16"/><rect x="507" y="79" width="2" height="16"/><rect x="511" y="79" width="1" height="16"/><rect x="515" y="79" width="1" height="16"/><rect x="517" y="79" width="4" height="16"/><rect x="523" y="79" width="2" height="16"/><rect x="528" y="79" width="1" height="16"/><rect x="530" y="79" width="3" height="16"/></g></svg><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 112" font-family="Segoe UI, sans-serif">
+ <defs><clipPath id="cut21"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z"/></clipPath></defs>
+ <g clip-path="url(#cut21)"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z" fill="#ffda91"/><rect x="441" width="119" height="112" fill="#102c43"/><rect width="8" height="112" fill="#102c43"/></g>
+ <path d="M440 13V99" stroke="#958871" stroke-dasharray="4 5" stroke-width="2"/>
+ <g fill="#385d99"><path d="M21.6 10.7c2.8.3 2.8 2.3 0 2.6l-7.7.5-5.4 8.1H6.2l2.4-8.1-5-.3-2 2.5H.4l.8-4-.8-4h1.2l2 2.5 5-.3-2.4-8.1h2.3l5.4 8.1z" transform="translate(27 15) scale(.96)"/>
+ <path stroke="#385d99" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round" d="M69 28H392"/><circle cx="396" cy="28" r="3.5"/><circle cx="65" cy="28" r="3.5"/></g>
+ <text x="27" y="80" font-weight="600" font-size="28" fill="#102c43">Reviews by Date Summary</text>
+ <g fill="#fff9ed" text-anchor="middle"><text x="501" y="25" font-size="14" font-weight="700" letter-spacing="3">GATE</text><text x="500" y="68" font-size="43" font-weight="700" font-family="Consolas,monospace">02</text><rect x="465" y="79" width="1" height="16"/><rect x="469" y="79" width="3" height="16"/><rect x="473" y="79" width="1" height="16"/><rect x="476" y="79" width="2" height="16"/><rect x="481" y="79" width="1" height="16"/><rect x="483" y="79" width="1" height="16"/><rect x="486" y="79" width="4" height="16"/><rect x="493" y="79" width="2" height="16"/><rect x="496" y="79" width="1" height="16"/><rect x="499" y="79" width="3" height="16"/><rect x="505" y="79" width="1" height="16"/><rect x="507" y="79" width="2" height="16"/><rect x="511" y="79" width="1" height="16"/><rect x="515" y="79" width="1" height="16"/><rect x="517" y="79" width="4" height="16"/><rect x="523" y="79" width="2" height="16"/><rect x="528" y="79" width="1" height="16"/><rect x="530" y="79" width="3" height="16"/></g></svg></a><a class="pass" href="#P05" aria-label="Gate 05, Reviews Analysis"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 112" font-family="Segoe UI, sans-serif">
+ <defs><clipPath id="cut50"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z"/></clipPath></defs>
+ <g opacity=".87" clip-path="url(#cut50)"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z" fill="#fffaf0"/><rect x="441" width="119" height="112" fill="#385d99"/><rect width="8" height="112" fill="#385d99"/></g>
+ <path d="M440 13V99" stroke="#958871" stroke-dasharray="4 5" stroke-width="2"/>
+ <g fill="#385d99"><path d="M21.6 10.7c2.8.3 2.8 2.3 0 2.6l-7.7.5-5.4 8.1H6.2l2.4-8.1-5-.3-2 2.5H.4l.8-4-.8-4h1.2l2 2.5 5-.3-2.4-8.1h2.3l5.4 8.1z" transform="translate(27 15) scale(.96)"/>
+ <path stroke="#385d99" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round" d="M69 28H392"/><circle cx="396" cy="28" r="3.5"/><circle cx="65" cy="28" r="3.5"/></g>
+ <text x="27" y="80" font-weight="600" font-size="28" fill="#102c43">Reviews Analysis</text>
+ <g fill="#fff9ed" text-anchor="middle"><text x="501" y="25" font-size="14" font-weight="700" letter-spacing="3">GATE</text><text x="500" y="68" font-size="43" font-weight="700" font-family="Consolas,monospace">05</text><rect x="465" y="79" width="1" height="16"/><rect x="469" y="79" width="4" height="16"/><rect x="474" y="79" width="2" height="16"/><rect x="478" y="79" width="1" height="16"/><rect x="482" y="79" width="3" height="16"/><rect x="486" y="79" width="1" height="16"/><rect x="489" y="79" width="2" height="16"/><rect x="494" y="79" width="1" height="16"/><rect x="496" y="79" width="1" height="16"/><rect x="499" y="79" width="4" height="16"/><rect x="506" y="79" width="2" height="16"/><rect x="509" y="79" width="1" height="16"/><rect x="512" y="79" width="3" height="16"/><rect x="518" y="79" width="1" height="16"/><rect x="520" y="79" width="2" height="16"/><rect x="524" y="79" width="1" height="16"/><rect x="528" y="79" width="1" height="16"/><rect x="530" y="79" width="4" height="16"/></g></svg><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 112" font-family="Segoe UI, sans-serif">
+ <defs><clipPath id="cut51"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z"/></clipPath></defs>
+ <g clip-path="url(#cut51)"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z" fill="#ffda91"/><rect x="441" width="119" height="112" fill="#102c43"/><rect width="8" height="112" fill="#102c43"/></g>
+ <path d="M440 13V99" stroke="#958871" stroke-dasharray="4 5" stroke-width="2"/>
+ <g fill="#385d99"><path d="M21.6 10.7c2.8.3 2.8 2.3 0 2.6l-7.7.5-5.4 8.1H6.2l2.4-8.1-5-.3-2 2.5H.4l.8-4-.8-4h1.2l2 2.5 5-.3-2.4-8.1h2.3l5.4 8.1z" transform="translate(27 15) scale(.96)"/>
+ <path stroke="#385d99" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round" d="M69 28H392"/><circle cx="396" cy="28" r="3.5"/><circle cx="65" cy="28" r="3.5"/></g>
+ <text x="27" y="80" font-weight="600" font-size="28" fill="#102c43">Reviews Analysis</text>
+ <g fill="#fff9ed" text-anchor="middle"><text x="501" y="25" font-size="14" font-weight="700" letter-spacing="3">GATE</text><text x="500" y="68" font-size="43" font-weight="700" font-family="Consolas,monospace">05</text><rect x="465" y="79" width="1" height="16"/><rect x="469" y="79" width="4" height="16"/><rect x="474" y="79" width="2" height="16"/><rect x="478" y="79" width="1" height="16"/><rect x="482" y="79" width="3" height="16"/><rect x="486" y="79" width="1" height="16"/><rect x="489" y="79" width="2" height="16"/><rect x="494" y="79" width="1" height="16"/><rect x="496" y="79" width="1" height="16"/><rect x="499" y="79" width="4" height="16"/><rect x="506" y="79" width="2" height="16"/><rect x="509" y="79" width="1" height="16"/><rect x="512" y="79" width="3" height="16"/><rect x="518" y="79" width="1" height="16"/><rect x="520" y="79" width="2" height="16"/><rect x="524" y="79" width="1" height="16"/><rect x="528" y="79" width="1" height="16"/><rect x="530" y="79" width="4" height="16"/></g></svg></a><a class="pass" href="#P07" aria-label="Gate 07, Airline Scorecard"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 112" font-family="Segoe UI, sans-serif">
+ <defs><clipPath id="cut70"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z"/></clipPath></defs>
+ <g opacity=".87" clip-path="url(#cut70)"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z" fill="#fffaf0"/><rect x="441" width="119" height="112" fill="#385d99"/><rect width="8" height="112" fill="#385d99"/></g>
+ <path d="M440 13V99" stroke="#958871" stroke-dasharray="4 5" stroke-width="2"/>
+ <g fill="#385d99"><path d="M21.6 10.7c2.8.3 2.8 2.3 0 2.6l-7.7.5-5.4 8.1H6.2l2.4-8.1-5-.3-2 2.5H.4l.8-4-.8-4h1.2l2 2.5 5-.3-2.4-8.1h2.3l5.4 8.1z" transform="translate(27 15) scale(.96)"/>
+ <path stroke="#385d99" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round" d="M69 28H392"/><circle cx="396" cy="28" r="3.5"/><circle cx="65" cy="28" r="3.5"/></g>
+ <text x="27" y="80" font-weight="600" font-size="28" fill="#102c43">Airline Scorecard</text>
+ <g fill="#fff9ed" text-anchor="middle"><text x="501" y="25" font-size="14" font-weight="700" letter-spacing="3">GATE</text><text x="500" y="68" font-size="43" font-weight="700" font-family="Consolas,monospace">07</text><rect x="465" y="79" width="2" height="16"/><rect x="469" y="79" width="1" height="16"/><rect x="473" y="79" width="1" height="16"/><rect x="475" y="79" width="4" height="16"/><rect x="481" y="79" width="2" height="16"/><rect x="486" y="79" width="1" height="16"/><rect x="488" y="79" width="3" height="16"/><rect x="493" y="79" width="1" height="16"/><rect x="497" y="79" width="2" height="16"/><rect x="500" y="79" width="1" height="16"/><rect x="503" y="79" width="1" height="16"/><rect x="507" y="79" width="4" height="16"/><rect x="512" y="79" width="2" height="16"/><rect x="516" y="79" width="1" height="16"/><rect x="520" y="79" width="3" height="16"/><rect x="524" y="79" width="1" height="16"/><rect x="527" y="79" width="2" height="16"/><rect x="532" y="79" width="1" height="16"/><rect x="534" y="79" width="1" height="16"/></g></svg><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 112" font-family="Segoe UI, sans-serif">
+ <defs><clipPath id="cut71"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z"/></clipPath></defs>
+ <g clip-path="url(#cut71)"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z" fill="#ffda91"/><rect x="441" width="119" height="112" fill="#102c43"/><rect width="8" height="112" fill="#102c43"/></g>
+ <path d="M440 13V99" stroke="#958871" stroke-dasharray="4 5" stroke-width="2"/>
+ <g fill="#385d99"><path d="M21.6 10.7c2.8.3 2.8 2.3 0 2.6l-7.7.5-5.4 8.1H6.2l2.4-8.1-5-.3-2 2.5H.4l.8-4-.8-4h1.2l2 2.5 5-.3-2.4-8.1h2.3l5.4 8.1z" transform="translate(27 15) scale(.96)"/>
+ <path stroke="#385d99" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round" d="M69 28H392"/><circle cx="396" cy="28" r="3.5"/><circle cx="65" cy="28" r="3.5"/></g>
+ <text x="27" y="80" font-weight="600" font-size="28" fill="#102c43">Airline Scorecard</text>
+ <g fill="#fff9ed" text-anchor="middle"><text x="501" y="25" font-size="14" font-weight="700" letter-spacing="3">GATE</text><text x="500" y="68" font-size="43" font-weight="700" font-family="Consolas,monospace">07</text><rect x="465" y="79" width="2" height="16"/><rect x="469" y="79" width="1" height="16"/><rect x="473" y="79" width="1" height="16"/><rect x="475" y="79" width="4" height="16"/><rect x="481" y="79" width="2" height="16"/><rect x="486" y="79" width="1" height="16"/><rect x="488" y="79" width="3" height="16"/><rect x="493" y="79" width="1" height="16"/><rect x="497" y="79" width="2" height="16"/><rect x="500" y="79" width="1" height="16"/><rect x="503" y="79" width="1" height="16"/><rect x="507" y="79" width="4" height="16"/><rect x="512" y="79" width="2" height="16"/><rect x="516" y="79" width="1" height="16"/><rect x="520" y="79" width="3" height="16"/><rect x="524" y="79" width="1" height="16"/><rect x="527" y="79" width="2" height="16"/><rect x="532" y="79" width="1" height="16"/><rect x="534" y="79" width="1" height="16"/></g></svg></a><a class="pass" href="#P08" aria-label="Gate 08, Airline Profile"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 112" font-family="Segoe UI, sans-serif">
+ <defs><clipPath id="cut80"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z"/></clipPath></defs>
+ <g opacity=".87" clip-path="url(#cut80)"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z" fill="#fffaf0"/><rect x="441" width="119" height="112" fill="#385d99"/><rect width="8" height="112" fill="#385d99"/></g>
+ <path d="M440 13V99" stroke="#958871" stroke-dasharray="4 5" stroke-width="2"/>
+ <g fill="#385d99"><path d="M21.6 10.7c2.8.3 2.8 2.3 0 2.6l-7.7.5-5.4 8.1H6.2l2.4-8.1-5-.3-2 2.5H.4l.8-4-.8-4h1.2l2 2.5 5-.3-2.4-8.1h2.3l5.4 8.1z" transform="translate(27 15) scale(.96)"/>
+ <path stroke="#385d99" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round" d="M69 28H392"/><circle cx="396" cy="28" r="3.5"/><circle cx="65" cy="28" r="3.5"/></g>
+ <text x="27" y="80" font-weight="600" font-size="28" fill="#102c43">Airline Profile</text>
+ <g fill="#fff9ed" text-anchor="middle"><text x="501" y="25" font-size="14" font-weight="700" letter-spacing="3">GATE</text><text x="500" y="68" font-size="43" font-weight="700" font-family="Consolas,monospace">08</text><rect x="465" y="79" width="1" height="16"/><rect x="469" y="79" width="2" height="16"/><rect x="472" y="79" width="1" height="16"/><rect x="475" y="79" width="1" height="16"/><rect x="479" y="79" width="4" height="16"/><rect x="484" y="79" width="2" height="16"/><rect x="488" y="79" width="1" height="16"/><rect x="492" y="79" width="3" height="16"/><rect x="496" y="79" width="1" height="16"/><rect x="499" y="79" width="2" height="16"/><rect x="504" y="79" width="1" height="16"/><rect x="506" y="79" width="1" height="16"/><rect x="509" y="79" width="4" height="16"/><rect x="516" y="79" width="2" height="16"/><rect x="519" y="79" width="1" height="16"/><rect x="522" y="79" width="3" height="16"/><rect x="528" y="79" width="1" height="16"/><rect x="530" y="79" width="2" height="16"/><rect x="534" y="79" width="1" height="16"/></g></svg><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 112" font-family="Segoe UI, sans-serif">
+ <defs><clipPath id="cut81"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z"/></clipPath></defs>
+ <g clip-path="url(#cut81)"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z" fill="#ffda91"/><rect x="441" width="119" height="112" fill="#102c43"/><rect width="8" height="112" fill="#102c43"/></g>
+ <path d="M440 13V99" stroke="#958871" stroke-dasharray="4 5" stroke-width="2"/>
+ <g fill="#385d99"><path d="M21.6 10.7c2.8.3 2.8 2.3 0 2.6l-7.7.5-5.4 8.1H6.2l2.4-8.1-5-.3-2 2.5H.4l.8-4-.8-4h1.2l2 2.5 5-.3-2.4-8.1h2.3l5.4 8.1z" transform="translate(27 15) scale(.96)"/>
+ <path stroke="#385d99" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round" d="M69 28H392"/><circle cx="396" cy="28" r="3.5"/><circle cx="65" cy="28" r="3.5"/></g>
+ <text x="27" y="80" font-weight="600" font-size="28" fill="#102c43">Airline Profile</text>
+ <g fill="#fff9ed" text-anchor="middle"><text x="501" y="25" font-size="14" font-weight="700" letter-spacing="3">GATE</text><text x="500" y="68" font-size="43" font-weight="700" font-family="Consolas,monospace">08</text><rect x="465" y="79" width="1" height="16"/><rect x="469" y="79" width="2" height="16"/><rect x="472" y="79" width="1" height="16"/><rect x="475" y="79" width="1" height="16"/><rect x="479" y="79" width="4" height="16"/><rect x="484" y="79" width="2" height="16"/><rect x="488" y="79" width="1" height="16"/><rect x="492" y="79" width="3" height="16"/><rect x="496" y="79" width="1" height="16"/><rect x="499" y="79" width="2" height="16"/><rect x="504" y="79" width="1" height="16"/><rect x="506" y="79" width="1" height="16"/><rect x="509" y="79" width="4" height="16"/><rect x="516" y="79" width="2" height="16"/><rect x="519" y="79" width="1" height="16"/><rect x="522" y="79" width="3" height="16"/><rect x="528" y="79" width="1" height="16"/><rect x="530" y="79" width="2" height="16"/><rect x="534" y="79" width="1" height="16"/></g></svg></a><a class="pass" href="#P11" aria-label="Gate 11, Traveller and Cabin"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 112" font-family="Segoe UI, sans-serif">
+ <defs><clipPath id="cut110"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z"/></clipPath></defs>
+ <g opacity=".87" clip-path="url(#cut110)"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z" fill="#fffaf0"/><rect x="441" width="119" height="112" fill="#385d99"/><rect width="8" height="112" fill="#385d99"/></g>
+ <path d="M440 13V99" stroke="#958871" stroke-dasharray="4 5" stroke-width="2"/>
+ <g fill="#385d99"><path d="M21.6 10.7c2.8.3 2.8 2.3 0 2.6l-7.7.5-5.4 8.1H6.2l2.4-8.1-5-.3-2 2.5H.4l.8-4-.8-4h1.2l2 2.5 5-.3-2.4-8.1h2.3l5.4 8.1z" transform="translate(27 15) scale(.96)"/>
+ <path stroke="#385d99" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round" d="M69 28H392"/><circle cx="396" cy="28" r="3.5"/><circle cx="65" cy="28" r="3.5"/></g>
+ <text x="27" y="80" font-weight="600" font-size="28" fill="#102c43">Traveller and Cabin</text>
+ <g fill="#fff9ed" text-anchor="middle"><text x="501" y="25" font-size="14" font-weight="700" letter-spacing="3">GATE</text><text x="500" y="68" font-size="43" font-weight="700" font-family="Consolas,monospace">11</text><rect x="465" y="79" width="2" height="16"/><rect x="470" y="79" width="1" height="16"/><rect x="472" y="79" width="3" height="16"/><rect x="477" y="79" width="1" height="16"/><rect x="481" y="79" width="2" height="16"/><rect x="484" y="79" width="1" height="16"/><rect x="487" y="79" width="1" height="16"/><rect x="491" y="79" width="4" height="16"/><rect x="496" y="79" width="2" height="16"/><rect x="500" y="79" width="1" height="16"/><rect x="504" y="79" width="3" height="16"/><rect x="508" y="79" width="1" height="16"/><rect x="511" y="79" width="2" height="16"/><rect x="516" y="79" width="1" height="16"/><rect x="518" y="79" width="1" height="16"/><rect x="521" y="79" width="4" height="16"/><rect x="528" y="79" width="2" height="16"/><rect x="531" y="79" width="1" height="16"/></g></svg><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 112" font-family="Segoe UI, sans-serif">
+ <defs><clipPath id="cut111"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z"/></clipPath></defs>
+ <g clip-path="url(#cut111)"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z" fill="#ffda91"/><rect x="441" width="119" height="112" fill="#102c43"/><rect width="8" height="112" fill="#102c43"/></g>
+ <path d="M440 13V99" stroke="#958871" stroke-dasharray="4 5" stroke-width="2"/>
+ <g fill="#385d99"><path d="M21.6 10.7c2.8.3 2.8 2.3 0 2.6l-7.7.5-5.4 8.1H6.2l2.4-8.1-5-.3-2 2.5H.4l.8-4-.8-4h1.2l2 2.5 5-.3-2.4-8.1h2.3l5.4 8.1z" transform="translate(27 15) scale(.96)"/>
+ <path stroke="#385d99" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round" d="M69 28H392"/><circle cx="396" cy="28" r="3.5"/><circle cx="65" cy="28" r="3.5"/></g>
+ <text x="27" y="80" font-weight="600" font-size="28" fill="#102c43">Traveller and Cabin</text>
+ <g fill="#fff9ed" text-anchor="middle"><text x="501" y="25" font-size="14" font-weight="700" letter-spacing="3">GATE</text><text x="500" y="68" font-size="43" font-weight="700" font-family="Consolas,monospace">11</text><rect x="465" y="79" width="2" height="16"/><rect x="470" y="79" width="1" height="16"/><rect x="472" y="79" width="3" height="16"/><rect x="477" y="79" width="1" height="16"/><rect x="481" y="79" width="2" height="16"/><rect x="484" y="79" width="1" height="16"/><rect x="487" y="79" width="1" height="16"/><rect x="491" y="79" width="4" height="16"/><rect x="496" y="79" width="2" height="16"/><rect x="500" y="79" width="1" height="16"/><rect x="504" y="79" width="3" height="16"/><rect x="508" y="79" width="1" height="16"/><rect x="511" y="79" width="2" height="16"/><rect x="516" y="79" width="1" height="16"/><rect x="518" y="79" width="1" height="16"/><rect x="521" y="79" width="4" height="16"/><rect x="528" y="79" width="2" height="16"/><rect x="531" y="79" width="1" height="16"/></g></svg></a></div><div class="column"><h3 class="section" style="--tone:#ffc275">Safety</h3><a class="pass" href="#P06" aria-label="Gate 06, Safety Analysis"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 112" font-family="Segoe UI, sans-serif">
+ <defs><clipPath id="cut60"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z"/></clipPath></defs>
+ <g opacity=".87" clip-path="url(#cut60)"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z" fill="#fffaf0"/><rect x="441" width="119" height="112" fill="#9a580f"/><rect width="8" height="112" fill="#9a580f"/></g>
+ <path d="M440 13V99" stroke="#958871" stroke-dasharray="4 5" stroke-width="2"/>
+ <g fill="#9a580f"><path d="M21.6 10.7c2.8.3 2.8 2.3 0 2.6l-7.7.5-5.4 8.1H6.2l2.4-8.1-5-.3-2 2.5H.4l.8-4-.8-4h1.2l2 2.5 5-.3-2.4-8.1h2.3l5.4 8.1z" transform="translate(27 15) scale(.96)"/>
+ <path stroke="#9a580f" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round" d="M69 28H392"/><circle cx="396" cy="28" r="3.5"/><circle cx="65" cy="28" r="3.5"/></g>
+ <text x="27" y="80" font-weight="600" font-size="28" fill="#102c43">Safety Analysis</text>
+ <g fill="#fff9ed" text-anchor="middle"><text x="501" y="25" font-size="14" font-weight="700" letter-spacing="3">GATE</text><text x="500" y="68" font-size="43" font-weight="700" font-family="Consolas,monospace">06</text><rect x="465" y="79" width="1" height="16"/><rect x="467" y="79" width="1" height="16"/><rect x="470" y="79" width="4" height="16"/><rect x="477" y="79" width="2" height="16"/><rect x="480" y="79" width="1" height="16"/><rect x="483" y="79" width="3" height="16"/><rect x="489" y="79" width="1" height="16"/><rect x="491" y="79" width="2" height="16"/><rect x="495" y="79" width="1" height="16"/><rect x="499" y="79" width="1" height="16"/><rect x="501" y="79" width="4" height="16"/><rect x="507" y="79" width="2" height="16"/><rect x="512" y="79" width="1" height="16"/><rect x="514" y="79" width="3" height="16"/><rect x="519" y="79" width="1" height="16"/><rect x="523" y="79" width="2" height="16"/><rect x="526" y="79" width="1" height="16"/><rect x="529" y="79" width="1" height="16"/></g></svg><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 112" font-family="Segoe UI, sans-serif">
+ <defs><clipPath id="cut61"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z"/></clipPath></defs>
+ <g clip-path="url(#cut61)"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z" fill="#ffda91"/><rect x="441" width="119" height="112" fill="#102c43"/><rect width="8" height="112" fill="#102c43"/></g>
+ <path d="M440 13V99" stroke="#958871" stroke-dasharray="4 5" stroke-width="2"/>
+ <g fill="#9a580f"><path d="M21.6 10.7c2.8.3 2.8 2.3 0 2.6l-7.7.5-5.4 8.1H6.2l2.4-8.1-5-.3-2 2.5H.4l.8-4-.8-4h1.2l2 2.5 5-.3-2.4-8.1h2.3l5.4 8.1z" transform="translate(27 15) scale(.96)"/>
+ <path stroke="#9a580f" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round" d="M69 28H392"/><circle cx="396" cy="28" r="3.5"/><circle cx="65" cy="28" r="3.5"/></g>
+ <text x="27" y="80" font-weight="600" font-size="28" fill="#102c43">Safety Analysis</text>
+ <g fill="#fff9ed" text-anchor="middle"><text x="501" y="25" font-size="14" font-weight="700" letter-spacing="3">GATE</text><text x="500" y="68" font-size="43" font-weight="700" font-family="Consolas,monospace">06</text><rect x="465" y="79" width="1" height="16"/><rect x="467" y="79" width="1" height="16"/><rect x="470" y="79" width="4" height="16"/><rect x="477" y="79" width="2" height="16"/><rect x="480" y="79" width="1" height="16"/><rect x="483" y="79" width="3" height="16"/><rect x="489" y="79" width="1" height="16"/><rect x="491" y="79" width="2" height="16"/><rect x="495" y="79" width="1" height="16"/><rect x="499" y="79" width="1" height="16"/><rect x="501" y="79" width="4" height="16"/><rect x="507" y="79" width="2" height="16"/><rect x="512" y="79" width="1" height="16"/><rect x="514" y="79" width="3" height="16"/><rect x="519" y="79" width="1" height="16"/><rect x="523" y="79" width="2" height="16"/><rect x="526" y="79" width="1" height="16"/><rect x="529" y="79" width="1" height="16"/></g></svg></a><a class="pass" href="#P13" aria-label="Gate 13, Safety Deep Dive"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 112" font-family="Segoe UI, sans-serif">
+ <defs><clipPath id="cut130"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z"/></clipPath></defs>
+ <g opacity=".87" clip-path="url(#cut130)"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z" fill="#fffaf0"/><rect x="441" width="119" height="112" fill="#9a580f"/><rect width="8" height="112" fill="#9a580f"/></g>
+ <path d="M440 13V99" stroke="#958871" stroke-dasharray="4 5" stroke-width="2"/>
+ <g fill="#9a580f"><path d="M21.6 10.7c2.8.3 2.8 2.3 0 2.6l-7.7.5-5.4 8.1H6.2l2.4-8.1-5-.3-2 2.5H.4l.8-4-.8-4h1.2l2 2.5 5-.3-2.4-8.1h2.3l5.4 8.1z" transform="translate(27 15) scale(.96)"/>
+ <path stroke="#9a580f" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round" d="M69 28H392"/><circle cx="396" cy="28" r="3.5"/><circle cx="65" cy="28" r="3.5"/></g>
+ <text x="27" y="80" font-weight="600" font-size="28" fill="#102c43">Safety Deep Dive</text>
+ <g fill="#fff9ed" text-anchor="middle"><text x="501" y="25" font-size="14" font-weight="700" letter-spacing="3">GATE</text><text x="500" y="68" font-size="43" font-weight="700" font-family="Consolas,monospace">13</text><rect x="465" y="79" width="1" height="16"/><rect x="468" y="79" width="4" height="16"/><rect x="475" y="79" width="2" height="16"/><rect x="478" y="79" width="1" height="16"/><rect x="481" y="79" width="3" height="16"/><rect x="487" y="79" width="1" height="16"/><rect x="489" y="79" width="2" height="16"/><rect x="493" y="79" width="1" height="16"/><rect x="497" y="79" width="1" height="16"/><rect x="499" y="79" width="4" height="16"/><rect x="505" y="79" width="2" height="16"/><rect x="510" y="79" width="1" height="16"/><rect x="512" y="79" width="3" height="16"/><rect x="517" y="79" width="1" height="16"/><rect x="521" y="79" width="2" height="16"/><rect x="524" y="79" width="1" height="16"/><rect x="527" y="79" width="1" height="16"/><rect x="531" y="79" width="4" height="16"/></g></svg><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 112" font-family="Segoe UI, sans-serif">
+ <defs><clipPath id="cut131"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z"/></clipPath></defs>
+ <g clip-path="url(#cut131)"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z" fill="#ffda91"/><rect x="441" width="119" height="112" fill="#102c43"/><rect width="8" height="112" fill="#102c43"/></g>
+ <path d="M440 13V99" stroke="#958871" stroke-dasharray="4 5" stroke-width="2"/>
+ <g fill="#9a580f"><path d="M21.6 10.7c2.8.3 2.8 2.3 0 2.6l-7.7.5-5.4 8.1H6.2l2.4-8.1-5-.3-2 2.5H.4l.8-4-.8-4h1.2l2 2.5 5-.3-2.4-8.1h2.3l5.4 8.1z" transform="translate(27 15) scale(.96)"/>
+ <path stroke="#9a580f" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round" d="M69 28H392"/><circle cx="396" cy="28" r="3.5"/><circle cx="65" cy="28" r="3.5"/></g>
+ <text x="27" y="80" font-weight="600" font-size="28" fill="#102c43">Safety Deep Dive</text>
+ <g fill="#fff9ed" text-anchor="middle"><text x="501" y="25" font-size="14" font-weight="700" letter-spacing="3">GATE</text><text x="500" y="68" font-size="43" font-weight="700" font-family="Consolas,monospace">13</text><rect x="465" y="79" width="1" height="16"/><rect x="468" y="79" width="4" height="16"/><rect x="475" y="79" width="2" height="16"/><rect x="478" y="79" width="1" height="16"/><rect x="481" y="79" width="3" height="16"/><rect x="487" y="79" width="1" height="16"/><rect x="489" y="79" width="2" height="16"/><rect x="493" y="79" width="1" height="16"/><rect x="497" y="79" width="1" height="16"/><rect x="499" y="79" width="4" height="16"/><rect x="505" y="79" width="2" height="16"/><rect x="510" y="79" width="1" height="16"/><rect x="512" y="79" width="3" height="16"/><rect x="517" y="79" width="1" height="16"/><rect x="521" y="79" width="2" height="16"/><rect x="524" y="79" width="1" height="16"/><rect x="527" y="79" width="1" height="16"/><rect x="531" y="79" width="4" height="16"/></g></svg></a><a class="pass" href="#P14" aria-label="Gate 14, Risk vs Reputation"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 112" font-family="Segoe UI, sans-serif">
+ <defs><clipPath id="cut140"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z"/></clipPath></defs>
+ <g opacity=".87" clip-path="url(#cut140)"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z" fill="#fffaf0"/><rect x="441" width="119" height="112" fill="#9a580f"/><rect width="8" height="112" fill="#9a580f"/></g>
+ <path d="M440 13V99" stroke="#958871" stroke-dasharray="4 5" stroke-width="2"/>
+ <g fill="#9a580f"><path d="M21.6 10.7c2.8.3 2.8 2.3 0 2.6l-7.7.5-5.4 8.1H6.2l2.4-8.1-5-.3-2 2.5H.4l.8-4-.8-4h1.2l2 2.5 5-.3-2.4-8.1h2.3l5.4 8.1z" transform="translate(27 15) scale(.96)"/>
+ <path stroke="#9a580f" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round" d="M69 28H392"/><circle cx="396" cy="28" r="3.5"/><circle cx="65" cy="28" r="3.5"/></g>
+ <text x="27" y="80" font-weight="600" font-size="28" fill="#102c43">Risk vs Reputation</text>
+ <g fill="#fff9ed" text-anchor="middle"><text x="501" y="25" font-size="14" font-weight="700" letter-spacing="3">GATE</text><text x="500" y="68" font-size="43" font-weight="700" font-family="Consolas,monospace">14</text><rect x="465" y="79" width="1" height="16"/><rect x="469" y="79" width="1" height="16"/><rect x="471" y="79" width="4" height="16"/><rect x="477" y="79" width="2" height="16"/><rect x="482" y="79" width="1" height="16"/><rect x="484" y="79" width="3" height="16"/><rect x="489" y="79" width="1" height="16"/><rect x="493" y="79" width="2" height="16"/><rect x="496" y="79" width="1" height="16"/><rect x="499" y="79" width="1" height="16"/><rect x="503" y="79" width="4" height="16"/><rect x="508" y="79" width="2" height="16"/><rect x="512" y="79" width="1" height="16"/><rect x="516" y="79" width="3" height="16"/><rect x="520" y="79" width="1" height="16"/><rect x="523" y="79" width="2" height="16"/><rect x="528" y="79" width="1" height="16"/><rect x="530" y="79" width="1" height="16"/></g></svg><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 112" font-family="Segoe UI, sans-serif">
+ <defs><clipPath id="cut141"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z"/></clipPath></defs>
+ <g clip-path="url(#cut141)"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z" fill="#ffda91"/><rect x="441" width="119" height="112" fill="#102c43"/><rect width="8" height="112" fill="#102c43"/></g>
+ <path d="M440 13V99" stroke="#958871" stroke-dasharray="4 5" stroke-width="2"/>
+ <g fill="#9a580f"><path d="M21.6 10.7c2.8.3 2.8 2.3 0 2.6l-7.7.5-5.4 8.1H6.2l2.4-8.1-5-.3-2 2.5H.4l.8-4-.8-4h1.2l2 2.5 5-.3-2.4-8.1h2.3l5.4 8.1z" transform="translate(27 15) scale(.96)"/>
+ <path stroke="#9a580f" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round" d="M69 28H392"/><circle cx="396" cy="28" r="3.5"/><circle cx="65" cy="28" r="3.5"/></g>
+ <text x="27" y="80" font-weight="600" font-size="28" fill="#102c43">Risk vs Reputation</text>
+ <g fill="#fff9ed" text-anchor="middle"><text x="501" y="25" font-size="14" font-weight="700" letter-spacing="3">GATE</text><text x="500" y="68" font-size="43" font-weight="700" font-family="Consolas,monospace">14</text><rect x="465" y="79" width="1" height="16"/><rect x="469" y="79" width="1" height="16"/><rect x="471" y="79" width="4" height="16"/><rect x="477" y="79" width="2" height="16"/><rect x="482" y="79" width="1" height="16"/><rect x="484" y="79" width="3" height="16"/><rect x="489" y="79" width="1" height="16"/><rect x="493" y="79" width="2" height="16"/><rect x="496" y="79" width="1" height="16"/><rect x="499" y="79" width="1" height="16"/><rect x="503" y="79" width="4" height="16"/><rect x="508" y="79" width="2" height="16"/><rect x="512" y="79" width="1" height="16"/><rect x="516" y="79" width="3" height="16"/><rect x="520" y="79" width="1" height="16"/><rect x="523" y="79" width="2" height="16"/><rect x="528" y="79" width="1" height="16"/><rect x="530" y="79" width="1" height="16"/></g></svg></a><h3 class="docs" style="--tone:#f7aac4">Documentation</h3><a class="pass" href="#P15" aria-label="Gate 15, Data Quality and Documentation"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 112" font-family="Segoe UI, sans-serif">
+ <defs><clipPath id="cut150"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z"/></clipPath></defs>
+ <g opacity=".87" clip-path="url(#cut150)"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z" fill="#fffaf0"/><rect x="441" width="119" height="112" fill="#903f5c"/><rect width="8" height="112" fill="#903f5c"/></g>
+ <path d="M440 13V99" stroke="#958871" stroke-dasharray="4 5" stroke-width="2"/>
+ <g fill="#903f5c"><path d="M21.6 10.7c2.8.3 2.8 2.3 0 2.6l-7.7.5-5.4 8.1H6.2l2.4-8.1-5-.3-2 2.5H.4l.8-4-.8-4h1.2l2 2.5 5-.3-2.4-8.1h2.3l5.4 8.1z" transform="translate(27 15) scale(.96)"/>
+ <path stroke="#903f5c" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round" d="M69 28H392"/><circle cx="396" cy="28" r="3.5"/><circle cx="65" cy="28" r="3.5"/></g>
+ <text x="27" y="80" font-weight="600" font-size="23" fill="#102c43">Data Quality and Documentation</text>
+ <g fill="#fff9ed" text-anchor="middle"><text x="501" y="25" font-size="14" font-weight="700" letter-spacing="3">GATE</text><text x="500" y="68" font-size="43" font-weight="700" font-family="Consolas,monospace">15</text><rect x="465" y="79" width="2" height="16"/><rect x="468" y="79" width="1" height="16"/><rect x="471" y="79" width="1" height="16"/><rect x="475" y="79" width="4" height="16"/><rect x="480" y="79" width="2" height="16"/><rect x="484" y="79" width="1" height="16"/><rect x="488" y="79" width="3" height="16"/><rect x="492" y="79" width="1" height="16"/><rect x="495" y="79" width="2" height="16"/><rect x="500" y="79" width="1" height="16"/><rect x="502" y="79" width="1" height="16"/><rect x="505" y="79" width="4" height="16"/><rect x="512" y="79" width="2" height="16"/><rect x="515" y="79" width="1" height="16"/><rect x="518" y="79" width="3" height="16"/><rect x="524" y="79" width="1" height="16"/><rect x="526" y="79" width="2" height="16"/><rect x="530" y="79" width="1" height="16"/><rect x="534" y="79" width="1" height="16"/></g></svg><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 112" font-family="Segoe UI, sans-serif">
+ <defs><clipPath id="cut151"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z"/></clipPath></defs>
+ <g clip-path="url(#cut151)"><path d="M14 1H431a10 10 0 0 0 20 0h95q13 0 13 13v84q0 13-13 13h-95a10 10 0 0 0-20 0H14Q1 111 1 98V14Q1 1 14 1Z" fill="#ffda91"/><rect x="441" width="119" height="112" fill="#102c43"/><rect width="8" height="112" fill="#102c43"/></g>
+ <path d="M440 13V99" stroke="#958871" stroke-dasharray="4 5" stroke-width="2"/>
+ <g fill="#903f5c"><path d="M21.6 10.7c2.8.3 2.8 2.3 0 2.6l-7.7.5-5.4 8.1H6.2l2.4-8.1-5-.3-2 2.5H.4l.8-4-.8-4h1.2l2 2.5 5-.3-2.4-8.1h2.3l5.4 8.1z" transform="translate(27 15) scale(.96)"/>
+ <path stroke="#903f5c" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round" d="M69 28H392"/><circle cx="396" cy="28" r="3.5"/><circle cx="65" cy="28" r="3.5"/></g>
+ <text x="27" y="80" font-weight="600" font-size="23" fill="#102c43">Data Quality and Documentation</text>
+ <g fill="#fff9ed" text-anchor="middle"><text x="501" y="25" font-size="14" font-weight="700" letter-spacing="3">GATE</text><text x="500" y="68" font-size="43" font-weight="700" font-family="Consolas,monospace">15</text><rect x="465" y="79" width="2" height="16"/><rect x="468" y="79" width="1" height="16"/><rect x="471" y="79" width="1" height="16"/><rect x="475" y="79" width="4" height="16"/><rect x="480" y="79" width="2" height="16"/><rect x="484" y="79" width="1" height="16"/><rect x="488" y="79" width="3" height="16"/><rect x="492" y="79" width="1" height="16"/><rect x="495" y="79" width="2" height="16"/><rect x="500" y="79" width="1" height="16"/><rect x="502" y="79" width="1" height="16"/><rect x="505" y="79" width="4" height="16"/><rect x="512" y="79" width="2" height="16"/><rect x="515" y="79" width="1" height="16"/><rect x="518" y="79" width="3" height="16"/><rect x="524" y="79" width="1" height="16"/><rect x="526" y="79" width="2" height="16"/><rect x="530" y="79" width="1" height="16"/><rect x="534" y="79" width="1" height="16"/></g></svg></a></div></nav></section></main>
+
+<footer><span>Airline Analysis</span><div class="track"><div id="progress"><svg viewBox="0 0 24 24"><use href="#plane"/></svg></div></div><span id="phase">Approach</span></footer>
+
+</div>
+
+<section id="reader" aria-label="Interactive dashboard" hidden>
+  <iframe id="report" title="Airline Analysis" allow="fullscreen" allowfullscreen></iframe>
+  <div id="dock">
+    <button id="handle" aria-controls="tools" aria-expanded="false" aria-label="Dashboard controls" title="Dashboard controls">
+      <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+    <nav id="tools" aria-label="Dashboard controls" hidden>
+      <a href="#home">← Boarding passes</a>
+      <button id="expand">Full screen</button>
+      <a id="open" target="_blank" rel="noopener">New tab ↗</a>
+      <button id="dismiss" aria-label="Hide controls">×</button>
+    </nav>
+  </div>
+  <div role="status" id="notice" hidden></div>
+</section>
+<script>
+// Change this single address if the published report ID changes.
+const embed="https://app.powerbi.com/reportEmbed?reportId=2dfefadf-24f3-4949-b61e-2c5c5d5ad820&autoAuth=true&ctid=79454428-4dbe-401a-b2ab-64a5a7069e2b&navContentPaneEnabled=false&filterPaneEnabled=false&actionBarEnabled=false";
+
+const pages=[["P01", "Executive Summary", "4388cff624394b659c3a"], ["P02", "Reviews By Date Summary", "3a0cba06fca546448c6a"], ["P03", "Network Overview", "be517817952b4bcba62a"], ["P04", "Country Summary", "2708ff960db44f69aef7"], ["P05", "Reviews Analysis", "bdef5edaace144a19f5d"], ["P06", "Safety Analysis", "0f8399235c4a4c9cb9f3"], ["P07", "Airline Scorecard", "c36bbfd82e6f42ee9d1e"], ["P08", "Airline Profile", "c4c24c51147c4d9aa570"], ["P09", "Airport and Route Explorer", "917d6fd73b5a49e591c0"], ["P10", "Aircraft and Equipment", "04a756ba150146d890d2"], ["P11", "Traveller and Cabin", "6fb080fe9a4342559e5d"], ["P12", "Airline Lifecycle", "dfa5f40c067348998516"], ["P13", "Safety Deep Dive", "8d540d5c4fde4a85aa89"], ["P14", "Risk vs Reputation", "6eadea1573874e8da6be"], ["P15", "Data Quality and Documentation", "238224dd06ff4535bd03"]];
+
+const $=id=>document.getElementById(id), video=$('sky');
+
+let moving=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function toggle(){if(moving && $('reader').hidden && !document.hidden){video.muted=true;video.play().catch(()=>{})}else video.pause()}
+
+function icon(){const name=video.paused?'Play video':'Pause video';$('motion').ariaLabel=name;$('motion').title=name;$('symbol').setAttribute('d',video.paused?'M6 4 20 12 6 20Z':'M8 5v14M16 5v14')}
+
+video.onplay=video.onpause=icon;icon();
+
+video.ontimeupdate=()=>{$('progress').style.width=(100*video.currentTime/video.duration||0)+'%';$('phase').textContent=video.currentTime<8?'Approach':video.currentTime<14?'Touchdown':'Rollout'};
+
+$('motion').onclick=()=>{moving=video.paused;toggle()};
+
+document.onvisibilitychange=toggle;
+
+const reader=$('reader'), frame=$('report'), handle=$('handle'), tools=$('tools');
+const fullscreen=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+const root=document.documentElement;
+const enter=root.requestFullscreen||root.webkitRequestFullscreen;
+const leave=document.exitFullscreen||document.webkitExitFullscreen;
+const supported=!!(enter && leave && (document.fullscreenEnabled||document.webkitFullscreenEnabled));
+$('full').hidden=$('expand').hidden=!supported;
+function syncFull(){
+ const label=fullscreen()?'Exit full screen':'Full screen';
+ $('full').setAttribute('aria-label',label);
+ $('full').title=$('expand').textContent=label;
+ $('full').querySelector('path').setAttribute('d',fullscreen()?'M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5':'M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5');
+}
+for(const name of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(name,syncFull);
+syncFull();
+let timer;
+async function setFull(on){
+ if(!supported||fullscreen()===on)return;
+ try{
+   if(on)await enter.call(root);else await leave.call(document);
+ }catch{
+   if(!reader.hidden){
+     $('notice').textContent='Browser full screen unavailable. The report fills this tab.';
+     $('notice').hidden=false;
+     setTimeout(()=>$('notice').hidden=true,3400);
+   }
+ }
+}
+function showTools(open){
+ clearTimeout(timer);
+ tools.hidden=!open;
+ handle.setAttribute('aria-expanded',String(open));
+ if(open)timer=setTimeout(()=>{if(!tools.matches(':focus-within')&&!tools.matches(':hover'))showTools(false)},3600);
+}
+handle.onclick=()=>showTools(tools.hidden);
+$('dismiss').onclick=()=>{showTools(false);handle.focus()};
+$('full').onclick=$('expand').onclick=()=>{showTools(false);setFull(!fullscreen())};
+$('dock').onpointerleave=()=>{if(!tools.matches(':focus-within'))showTools(false)};
+window.addEventListener('blur',()=>showTools(false));
+document.addEventListener('keydown',e=>{
+ if(!reader.hidden&&e.key==='Escape'&&!tools.hidden){showTools(false);handle.focus()}
+});
+let airlineStatus='All', lastGate='', menuScroll=0;
+const choices=[...document.querySelectorAll('#status button')];
+for(const item of choices)item.onclick=()=>{
+ airlineStatus=item.textContent.trim();
+ choices.forEach(b=>b.setAttribute('aria-pressed',String(b===item)));
+};
+function reportURL(page){
+ const url=new URL(embed);
+ const params=url.searchParams;
+ params.set('pageName',page[2]);
+ if(airlineStatus!=='All')params.set('filter',"DimAirline/Status eq '"+airlineStatus+"'");
+ return url.href;
+}
+for(const ticket of document.querySelectorAll('.pass')){
+ ticket.addEventListener('click',e=>{
+   if(e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+   e.preventDefault();
+   menuScroll=window.scrollY;
+   history.pushState(null,'',ticket.hash);
+   navigate();
+   setFull(true);
+ });
+}
+let previous;
+function navigate(){
+ const hash=location.hash.slice(1);
+ if(hash===previous)return;
+ previous=hash;
+ const page=pages.find(p=>p[0]===hash), home=hash==='home', wasReport=!reader.hidden;
+ $('return').hidden=!home;
+ $('intro').hidden=home||!!page;
+ $('menu').hidden=!home;
+ $('site').hidden=!!page;
+ reader.hidden=!page;
+ document.body.dataset.view=home?'home':page?'report':'start';
+ document.title=page?page[1]+' | Airline Analysis':home?'Boarding passes | Airline Analysis':'Airline Analysis';
+ showTools(false);
+ $('notice').hidden=true;
+ if(page){
+   lastGate=page[0];
+   reader.scrollTop=0;
+   const href=reportURL(page);
+   frame.title=page[1]+' — Airline Analysis';
+   $('open').href=href;
+   frame.contentWindow.location.replace(href);
+   handle.focus({preventScroll:true});
+ }else{
+   if(wasReport)frame.contentWindow.location.replace('about:blank');
+   if(home&&wasReport){
+     document.querySelector('.pass[href="#'+lastGate+'"]')?.focus({preventScroll:true});
+   }else if(home)document.querySelector('#menu h2').focus({preventScroll:true});
+ }
+ toggle();
+ window.scrollTo(0,home&&wasReport?menuScroll:0);
+}
+window.addEventListener('popstate',navigate);
+window.addEventListener('hashchange',navigate);
+navigate();
+</script></body></html>
